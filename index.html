@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LF Sites — Soluções Digitais de Elite</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+
+  <!-- AOS (Animate On Scroll) -->
+  <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css"/>
+
+  <!-- EmailJS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+  <style>
+    /* ============================================
+       VARIÁVEIS & RESET
+    ============================================ */
+    :root {
+      --bg:        #050810;
+      --surface:   #0b0f1e;
+      --border:    rgba(255,255,255,0.07);
+      --accent:    #4f8aff;
+      --accent2:   #a259ff;
+      --gold:      #f5c842;
+      --text:      #e8eaf2;
+      --muted:     #7a7f96;
+      --card:      #0e1323;
+      --radius:    16px;
+      --glow:      0 0 40px rgba(79,138,255,0.25);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.65;
+    }
+
+    /* ============================================
+       NOISE OVERLAY (textura sutil)
+    ============================================ */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 9999; opacity: 0.35;
+    }
+
+    /* ============================================
+       SCROLLBAR
+    ============================================ */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 10px; }
+
+    /* ============================================
+       UTILITÁRIOS
+    ============================================ */
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 600;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--accent); background: rgba(79,138,255,0.10);
+      border: 1px solid rgba(79,138,255,0.25);
+      padding: 6px 16px; border-radius: 100px;
+    }
+    .badge::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--accent); animation: pulse-dot 2s infinite; }
+    @keyframes pulse-dot {
+      0%,100%{box-shadow:0 0 0 0 rgba(79,138,255,0.6);}
+      50%{box-shadow:0 0 0 6px rgba(79,138,255,0);}
+    }
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 800; line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .section-sub {
+      font-size: 1.05rem; color: var(--muted);
+      max-width: 560px; margin-top: 14px;
+    }
+
+    /* ============================================
+       HEADER / NAV
+    ============================================ */
+    header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      padding: 18px 0;
+      transition: background 0.4s, backdrop-filter 0.4s, box-shadow 0.4s;
+    }
+    header.scrolled {
+      background: rgba(5,8,16,0.85);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 1px 0 var(--border);
+    }
+    nav { display: flex; align-items: center; justify-content: space-between; }
+
+    /* Logo */
+    .logo {
+      display: flex; align-items: center; gap: 12px;
+      text-decoration: none; font-family: 'Syne', sans-serif;
+      font-weight: 800; font-size: 1.35rem; color: var(--text);
+      letter-spacing: -0.02em;
+    }
+    .logo-mark {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; font-weight: 900; color: #fff;
+      box-shadow: 0 0 20px rgba(79,138,255,0.4);
+      position: relative; overflow: hidden;
+    }
+    .logo-mark::after {
+      content: '';
+      position: absolute; top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.15) 50%, transparent 60%);
+      animation: logo-shine 4s ease-in-out infinite;
+    }
+    @keyframes logo-shine {
+      0%,100%{transform:translateX(-100%) rotate(45deg);}
+      50%{transform:translateX(100%) rotate(45deg);}
+    }
+    .logo span { color: var(--accent); }
+
+    .nav-links {
+      display: flex; align-items: center; gap: 36px;
+      list-style: none;
+    }
+    .nav-links a {
+      text-decoration: none; color: var(--muted);
+      font-size: 0.9rem; font-weight: 500;
+      transition: color 0.2s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -4px; left: 0; right: 0;
+      height: 1px; background: var(--accent);
+      transform: scaleX(0); transition: transform 0.3s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-links a:hover::after { transform: scaleX(1); }
+
+    .btn-nav {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff; border: none; padding: 10px 22px;
+      border-radius: 100px; font-family: 'Syne', sans-serif;
+      font-size: 0.85rem; font-weight: 700; cursor: pointer;
+      text-decoration: none; transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 0 20px rgba(79,138,255,0.3);
+    }
+    .btn-nav:hover { opacity: 0.85; transform: translateY(-1px); box-shadow: 0 4px 30px rgba(79,138,255,0.45); }
+
+    /* Hamburger */
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 4px; }
+    .hamburger span { display: block; width: 24px; height: 2px; background: var(--text); border-radius: 2px; transition: all 0.3s; }
+    .hamburger.open span:nth-child(1){ transform: rotate(45deg) translate(5px, 5px); }
+    .hamburger.open span:nth-child(2){ opacity: 0; }
+    .hamburger.open span:nth-child(3){ transform: rotate(-45deg) translate(5px, -5px); }
+
+    /* Mobile nav */
+    .mobile-menu {
+      display: none; position: fixed; inset: 0; top: 73px;
+      background: rgba(5,8,16,0.98); backdrop-filter: blur(20px);
+      flex-direction: column; align-items: center; justify-content: center; gap: 36px;
+      z-index: 999;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      text-decoration: none; color: var(--text);
+      font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 700;
+      transition: color 0.2s;
+    }
+    .mobile-menu a:hover { color: var(--accent); }
+
+    /* ============================================
+       HERO
+    ============================================ */
+    #hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      padding: 120px 0 80px;
+      position: relative; overflow: hidden;
+    }
+
+    /* Orbs de fundo */
+    .orb {
+      position: absolute; border-radius: 50%;
+      filter: blur(100px); pointer-events: none;
+    }
+    .orb-1 {
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(79,138,255,0.18) 0%, transparent 70%);
+      top: -150px; left: -200px;
+      animation: float-orb 10s ease-in-out infinite;
+    }
+    .orb-2 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(162,89,255,0.15) 0%, transparent 70%);
+      bottom: -100px; right: -150px;
+      animation: float-orb 14s ease-in-out infinite reverse;
+    }
+    .orb-3 {
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(79,138,255,0.10) 0%, transparent 70%);
+      top: 40%; left: 60%;
+      animation: float-orb 8s ease-in-out infinite;
+    }
+    @keyframes float-orb {
+      0%,100%{transform:translate(0,0);}
+      33%{transform:translate(30px,-30px);}
+      66%{transform:translate(-20px,20px);}
+    }
+
+    /* Grid lines decorativas */
+    .grid-lines {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(79,138,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(79,138,255,0.04) 1px, transparent 1px);
+      background-size: 80px 80px;
+      mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+    }
+
+    .hero-inner {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 80px;
+      align-items: center; position: relative; z-index: 2;
+    }
+    .hero-badge { margin-bottom: 28px; }
+    .hero-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.6rem, 6vw, 4.4rem);
+      font-weight: 800; line-height: 1.05;
+      letter-spacing: -0.03em; margin-bottom: 24px;
+    }
+    .hero-title em { font-style: normal; display: block; }
+    .hero-desc {
+      font-size: 1.1rem; color: var(--muted);
+      max-width: 480px; margin-bottom: 40px;
+    }
+    .hero-ctas { display: flex; gap: 16px; flex-wrap: wrap; }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff; border: none; padding: 15px 32px;
+      border-radius: 100px; font-family: 'Syne', sans-serif;
+      font-size: 1rem; font-weight: 700; cursor: pointer;
+      text-decoration: none; transition: all 0.3s;
+      box-shadow: 0 0 30px rgba(79,138,255,0.35);
+    }
+    .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 8px 40px rgba(79,138,255,0.5); }
+
+    .btn-outline {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: transparent; color: var(--text);
+      border: 1px solid var(--border); padding: 15px 32px;
+      border-radius: 100px; font-family: 'Syne', sans-serif;
+      font-size: 1rem; font-weight: 600; cursor: pointer;
+      text-decoration: none; transition: all 0.3s;
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-3px); }
+
+    /* Stats */
+    .hero-stats {
+      display: flex; gap: 32px; margin-top: 48px; flex-wrap: wrap;
+    }
+    .stat-item {}
+    .stat-num {
+      font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stat-label { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+
+    /* Hero visual */
+    .hero-visual { position: relative; display: flex; justify-content: center; }
+
+    .mockup-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 28px;
+      width: 100%; max-width: 440px;
+      box-shadow: 0 40px 80px rgba(0,0,0,0.5), var(--glow);
+      animation: float-card 6s ease-in-out infinite;
+      position: relative; overflow: hidden;
+    }
+    .mockup-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(79,138,255,0.05), rgba(162,89,255,0.05));
+      pointer-events: none;
+    }
+    @keyframes float-card {
+      0%,100%{transform:translateY(0);}
+      50%{transform:translateY(-14px);}
+    }
+    .mc-browser {
+      background: var(--surface); border-radius: 10px;
+      padding: 12px 16px; margin-bottom: 20px;
+    }
+    .mc-dots { display: flex; gap: 6px; margin-bottom: 10px; }
+    .mc-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .mc-dot:nth-child(1){ background: #ff5f57; }
+    .mc-dot:nth-child(2){ background: #febc2e; }
+    .mc-dot:nth-child(3){ background: #28c840; }
+    .mc-bar {
+      background: rgba(255,255,255,0.06); border-radius: 6px;
+      height: 24px; display: flex; align-items: center; padding: 0 10px;
+      font-size: 0.7rem; color: var(--muted); gap: 8px;
+    }
+    .mc-preview {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;
+    }
+    .mc-block {
+      background: linear-gradient(135deg, rgba(79,138,255,0.15), rgba(162,89,255,0.1));
+      border-radius: 8px; height: 80px;
+      display: flex; align-items: flex-end; padding: 10px;
+    }
+    .mc-block-full {
+      grid-column: 1/-1; background: rgba(255,255,255,0.04);
+      border-radius: 8px; height: 12px;
+    }
+    .mc-line { height: 6px; background: rgba(255,255,255,0.07); border-radius: 4px; margin-top: 6px; }
+    .mc-line-short { width: 60%; }
+
+    .mc-metrics { display: flex; gap: 10px; }
+    .mc-metric {
+      flex: 1; background: var(--surface); border-radius: 10px;
+      padding: 12px; border: 1px solid var(--border);
+    }
+    .mc-metric-val {
+      font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .mc-metric-label { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+
+    .floating-badge {
+      position: absolute; background: var(--card);
+      border: 1px solid var(--border); border-radius: 100px;
+      padding: 8px 16px; font-size: 0.78rem; font-weight: 600;
+      display: flex; align-items: center; gap: 8px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+    .fb-1 { top: -15px; right: -20px; animation: float-badge1 5s ease-in-out infinite; }
+    .fb-2 { bottom: 20px; left: -30px; animation: float-badge2 7s ease-in-out infinite; }
+    @keyframes float-badge1 { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-8px);} }
+    @keyframes float-badge2 { 0%,100%{transform:translateY(0);} 50%{transform:translateY(8px);} }
+    .fb-dot { width: 8px; height: 8px; border-radius: 50%; background: #28c840; }
+
+    /* ============================================
+       FEATURES / BENEFÍCIOS
+    ============================================ */
+    #features { padding: 100px 0; }
+    .section-header { text-align: center; margin-bottom: 70px; }
+    .section-header .section-sub { margin: 14px auto 0; }
+
+    .features-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+    }
+    .feature-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 36px 28px;
+      transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+      position: relative; overflow: hidden;
+    }
+    .feature-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .feature-card:hover { transform: translateY(-6px); border-color: rgba(79,138,255,0.3); box-shadow: var(--glow); }
+    .feature-card:hover::before { opacity: 1; }
+
+    .feature-icon {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(79,138,255,0.15), rgba(162,89,255,0.10));
+      border: 1px solid rgba(79,138,255,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; margin-bottom: 22px;
+    }
+    .feature-title {
+      font-family: 'Syne', sans-serif; font-size: 1.15rem; font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .feature-desc { font-size: 0.9rem; color: var(--muted); line-height: 1.7; }
+
+    /* ============================================
+       PROCESSO
+    ============================================ */
+    #process { padding: 100px 0; }
+    .process-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
+      position: relative;
+    }
+    .process-grid::before {
+      content: ''; position: absolute; top: 28px; left: 12%; right: 12%;
+      height: 1px; background: linear-gradient(90deg, var(--accent), var(--accent2));
+      opacity: 0.3; z-index: 0;
+    }
+    .process-step { text-align: center; position: relative; z-index: 1; }
+    .step-num {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 800;
+      color: #fff; margin: 0 auto 20px;
+      box-shadow: 0 0 25px rgba(79,138,255,0.4);
+    }
+    .step-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; margin-bottom: 8px; }
+    .step-desc { font-size: 0.85rem; color: var(--muted); }
+
+    /* ============================================
+       PLANOS / PREÇOS
+    ============================================ */
+    #plans { padding: 100px 0; }
+    .plans-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;
+    }
+    .plan-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 36px 28px;
+      display: flex; flex-direction: column;
+      transition: transform 0.3s, box-shadow 0.3s;
+      position: relative; overflow: hidden;
+    }
+    .plan-card:hover { transform: translateY(-8px); }
+
+    .plan-card.featured {
+      border-color: rgba(79,138,255,0.5);
+      background: linear-gradient(135deg, rgba(79,138,255,0.07), rgba(162,89,255,0.05));
+      box-shadow: 0 0 60px rgba(79,138,255,0.2);
+    }
+    .plan-popular {
+      position: absolute; top: 20px; right: 20px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff; font-family: 'Syne', sans-serif; font-size: 0.72rem;
+      font-weight: 700; padding: 4px 12px; border-radius: 100px;
+      text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    .plan-name {
+      font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.1em;
+      color: var(--accent); margin-bottom: 6px;
+    }
+    .plan-tagline { font-size: 0.85rem; color: var(--muted); margin-bottom: 28px; }
+    .plan-price {
+      display: flex; align-items: baseline; gap: 4px; margin-bottom: 8px;
+    }
+    .plan-currency { font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 700; color: var(--muted); }
+    .plan-amount {
+      font-family: 'Syne', sans-serif; font-size: 3rem; font-weight: 800;
+      line-height: 1; background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .plan-note { font-size: 0.78rem; color: var(--muted); margin-bottom: 28px; }
+    .plan-divider { height: 1px; background: var(--border); margin-bottom: 24px; }
+    .plan-features { list-style: none; flex: 1; margin-bottom: 32px; }
+    .plan-features li {
+      display: flex; align-items: flex-start; gap: 10px;
+      font-size: 0.88rem; color: var(--muted); margin-bottom: 12px;
+    }
+    .plan-features li .check {
+      width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0; margin-top: 1px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.6rem;
+    }
+
+    .btn-plan {
+      width: 100%; padding: 14px; border-radius: 100px;
+      font-family: 'Syne', sans-serif; font-size: 0.92rem; font-weight: 700;
+      cursor: pointer; border: none; transition: all 0.3s;
+      background: rgba(255,255,255,0.06); color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-plan:hover { background: rgba(79,138,255,0.15); border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+    .btn-plan.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff; border-color: transparent;
+      box-shadow: 0 0 30px rgba(79,138,255,0.3);
+    }
+    .btn-plan.primary:hover { opacity: 0.88; box-shadow: 0 6px 40px rgba(79,138,255,0.5); }
+
+    /* ============================================
+       DEPOIMENTOS
+    ============================================ */
+    #reviews { padding: 100px 0; }
+    .reviews-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 56px; flex-wrap: wrap; gap: 24px; }
+    .reviews-rating {
+      display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
+    }
+    .rating-num {
+      font-family: 'Syne', sans-serif; font-size: 3rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--gold), #ffab00);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      line-height: 1;
+    }
+    .stars { display: flex; gap: 4px; font-size: 1.2rem; }
+    .rating-count { font-size: 0.8rem; color: var(--muted); }
+
+    .reviews-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .review-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 28px;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .review-card:hover { transform: translateY(-5px); box-shadow: var(--glow); }
+    .review-stars { display: flex; gap: 3px; font-size: 0.9rem; margin-bottom: 14px; }
+    .review-text { font-size: 0.9rem; color: var(--muted); line-height: 1.75; font-style: italic; margin-bottom: 20px; }
+    .review-author { display: flex; align-items: center; gap: 12px; }
+    .review-avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.9rem; color: #fff;
+    }
+    .review-name { font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; }
+    .review-role { font-size: 0.78rem; color: var(--muted); }
+
+    /* ============================================
+       CTA FINAL
+    ============================================ */
+    #cta { padding: 100px 0; }
+    .cta-box {
+      background: linear-gradient(135deg, rgba(79,138,255,0.12), rgba(162,89,255,0.08));
+      border: 1px solid rgba(79,138,255,0.25);
+      border-radius: 28px; padding: 80px 60px;
+      text-align: center; position: relative; overflow: hidden;
+    }
+    .cta-box::before {
+      content: ''; position: absolute;
+      width: 400px; height: 400px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(79,138,255,0.15), transparent 70%);
+      top: -100px; right: -100px; pointer-events: none;
+    }
+    .cta-box .section-title { margin-bottom: 16px; }
+    .cta-box .section-sub { margin: 0 auto 40px; }
+    .cta-btns { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+
+    /* ============================================
+       FOOTER
+    ============================================ */
+    footer {
+      padding: 60px 0 30px;
+      border-top: 1px solid var(--border);
+    }
+    .footer-inner {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px;
+    }
+    .footer-copy { font-size: 0.85rem; color: var(--muted); }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a { font-size: 0.85rem; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--accent); }
+
+    /* ============================================
+       WHATSAPP FLOAT
+    ============================================ */
+    .whatsapp-fab {
+      position: fixed; bottom: 28px; right: 28px; z-index: 900;
+      width: 58px; height: 58px; border-radius: 50%;
+      background: #25d366;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 30px rgba(37,211,102,0.45);
+      text-decoration: none; transition: transform 0.3s, box-shadow 0.3s;
+      animation: pulse-wa 3s ease-in-out infinite;
+    }
+    .whatsapp-fab:hover { transform: scale(1.1); box-shadow: 0 8px 40px rgba(37,211,102,0.6); }
+    @keyframes pulse-wa {
+      0%,100%{box-shadow:0 6px 30px rgba(37,211,102,0.45);}
+      50%{box-shadow:0 6px 40px rgba(37,211,102,0.7), 0 0 0 12px rgba(37,211,102,0.08);}
+    }
+    .whatsapp-fab svg { width: 30px; height: 30px; fill: #fff; }
+
+    /* ============================================
+       MODAL
+    ============================================ */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 2000;
+      background: rgba(5,8,16,0.88); backdrop-filter: blur(10px);
+      align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal {
+      background: var(--card); border: 1px solid rgba(79,138,255,0.25);
+      border-radius: 24px; padding: 48px 40px;
+      width: 100%; max-width: 520px; position: relative;
+      animation: modal-in 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      max-height: 90vh; overflow-y: auto;
+    }
+    @keyframes modal-in {
+      from{opacity:0;transform:scale(0.9) translateY(20px);}
+      to{opacity:1;transform:scale(1) translateY(0);}
+    }
+    .modal-close {
+      position: absolute; top: 18px; right: 18px;
+      background: rgba(255,255,255,0.07); border: 1px solid var(--border);
+      border-radius: 50%; width: 36px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: var(--muted); font-size: 1.1rem;
+      transition: all 0.2s;
+    }
+    .modal-close:hover { background: rgba(255,80,80,0.15); color: #ff6b6b; border-color: rgba(255,80,80,0.3); }
+
+    .modal-badge { margin-bottom: 16px; }
+    .modal-title {
+      font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800;
+      margin-bottom: 6px; letter-spacing: -0.02em;
+    }
+    .modal-sub { font-size: 0.9rem; color: var(--muted); margin-bottom: 32px; }
+
+    .form-group { margin-bottom: 20px; }
+    .form-label {
+      display: block; font-size: 0.82rem; font-weight: 600;
+      color: var(--muted); margin-bottom: 8px; text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .form-input, .form-textarea {
+      width: 100%; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 13px 16px; color: var(--text);
+      font-family: 'DM Sans', sans-serif; font-size: 0.95rem;
+      outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+      resize: vertical;
+    }
+    .form-input:focus, .form-textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(79,138,255,0.15);
+    }
+    .form-textarea { min-height: 100px; }
+    .form-input::placeholder, .form-textarea::placeholder { color: rgba(122,127,150,0.6); }
+
+    .btn-submit {
+      width: 100%; padding: 15px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff; border: none; border-radius: 100px;
+      font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700;
+      cursor: pointer; transition: all 0.3s;
+      box-shadow: 0 0 30px rgba(79,138,255,0.3);
+    }
+    .btn-submit:hover { opacity: 0.85; transform: translateY(-2px); box-shadow: 0 6px 40px rgba(79,138,255,0.5); }
+    .btn-submit:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .form-success {
+      display: none; text-align: center; padding: 20px 0;
+    }
+    .form-success .success-icon { font-size: 3rem; margin-bottom: 16px; }
+    .form-success h3 { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 700; margin-bottom: 8px; }
+    .form-success p { color: var(--muted); font-size: 0.9rem; }
+
+    /* ============================================
+       RESPONSIVO
+    ============================================ */
+    @media (max-width: 1024px) {
+      .plans-grid { grid-template-columns: repeat(2, 1fr); }
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+      .process-grid { grid-template-columns: repeat(2, 1fr); }
+      .process-grid::before { display: none; }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links, .btn-nav { display: none; }
+      .hamburger { display: flex; }
+
+      .hero-inner { grid-template-columns: 1fr; gap: 48px; }
+      .hero-visual { display: none; }
+      .hero-stats { gap: 20px; }
+
+      .plans-grid { grid-template-columns: 1fr; }
+      .features-grid { grid-template-columns: 1fr; }
+      .process-grid { grid-template-columns: 1fr; }
+      .reviews-grid { grid-template-columns: 1fr; }
+      .reviews-header { flex-direction: column; align-items: flex-start; }
+      .reviews-rating { align-items: flex-start; }
+
+      .cta-box { padding: 48px 28px; }
+      .modal { padding: 32px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============================================
+     HEADER
+============================================ -->
+<header id="header">
+  <div class="container">
+    <nav>
+      <a href="#" class="logo">
+        <div class="logo-mark">LF</div>
+        LF <span>Sites</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#features">Benefícios</a></li>
+        <li><a href="#process">Processo</a></li>
+        <li><a href="#plans">Planos</a></li>
+        <li><a href="#reviews">Depoimentos</a></li>
+      </ul>
+
+      <a href="#plans" class="btn-nav">Ver Planos →</a>
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<!-- Mobile Menu -->
+<nav class="mobile-menu" id="mobileMenu">
+  <a href="#features" onclick="closeMobileMenu()">Benefícios</a>
+  <a href="#process" onclick="closeMobileMenu()">Processo</a>
+  <a href="#plans" onclick="closeMobileMenu()">Planos</a>
+  <a href="#reviews" onclick="closeMobileMenu()">Depoimentos</a>
+  <a href="#plans" class="btn-primary" onclick="closeMobileMenu()">Ver Planos</a>
+</nav>
+
+
+<!-- ============================================
+     HERO
+============================================ -->
+<section id="hero">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="grid-lines"></div>
+
+  <div class="container">
+    <div class="hero-inner">
+      <div class="hero-content">
+        <div class="hero-badge">
+          <span class="badge">Soluções Digitais Premium</span>
+        </div>
+
+        <h1 class="hero-title" data-aos="fade-up" data-aos-delay="100">
+          Seu site,<br>
+          <em class="gradient-text">sua identidade.</em>
+          Do zero ao ar.
+        </h1>
+
+        <p class="hero-desc" data-aos="fade-up" data-aos-delay="200">
+          Desenvolvemos sites personalizados que refletem a essência do seu negócio — com design de alto impacto, performance técnica e foco total em conversão.
+        </p>
+
+        <div class="hero-ctas" data-aos="fade-up" data-aos-delay="300">
+          <a href="#plans" class="btn-primary">
+            Escolher meu plano
+            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+          </a>
+          <a href="https://api.whatsapp.com/send?phone=5532999322456" target="_blank" class="btn-outline">
+            💬 Falar no WhatsApp
+          </a>
+        </div>
+
+        <div class="hero-stats" data-aos="fade-up" data-aos-delay="400">
+          <div class="stat-item">
+            <div class="stat-num">4.9★</div>
+            <div class="stat-label">Avaliação média</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">100%</div>
+            <div class="stat-label">Personalizado</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">24h</div>
+            <div class="stat-label">Suporte ativo</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual" data-aos="fade-left" data-aos-delay="200">
+        <div class="mockup-card">
+          <div class="mc-browser">
+            <div class="mc-dots">
+              <div class="mc-dot"></div>
+              <div class="mc-dot"></div>
+              <div class="mc-dot"></div>
+            </div>
+            <div class="mc-bar">
+              🔒 &nbsp; lfsites.com.br/seu-negocio
+            </div>
+          </div>
+
+          <div class="mc-preview">
+            <div class="mc-block">
+              <div style="font-size:0.6rem;font-weight:700;color:rgba(255,255,255,0.6);">Hero Section</div>
+            </div>
+            <div class="mc-block" style="background:linear-gradient(135deg,rgba(162,89,255,0.15),rgba(79,138,255,0.1));">
+              <div style="font-size:0.6rem;font-weight:700;color:rgba(255,255,255,0.6);">Produtos</div>
+            </div>
+            <div class="mc-block-full"></div>
+            <div class="mc-line"></div>
+            <div class="mc-line mc-line-short"></div>
+          </div>
+
+          <div class="mc-metrics">
+            <div class="mc-metric">
+              <div class="mc-metric-val">98/100</div>
+              <div class="mc-metric-label">Perf. Score</div>
+            </div>
+            <div class="mc-metric">
+              <div class="mc-metric-val">SEO ✓</div>
+              <div class="mc-metric-label">Otimizado</div>
+            </div>
+            <div class="mc-metric">
+              <div class="mc-metric-val">Mobile</div>
+              <div class="mc-metric-label">Responsivo</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="floating-badge fb-1">
+          <div class="fb-dot"></div>
+          Site publicado!
+        </div>
+        <div class="floating-badge fb-2">
+          ⚡ Performance elite
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================
+     FEATURES
+============================================ -->
+<section id="features">
+  <div class="container">
+    <div class="section-header" data-aos="fade-up">
+      <span class="badge">Por que a LF Sites?</span>
+      <h2 class="section-title" style="margin-top:18px;">
+        Tudo que seu site<br><span class="gradient-text">precisa para converter</span>
+      </h2>
+      <p class="section-sub">Cada detalhe é pensado para que sua presença digital seja irresistível e memorável.</p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card" data-aos="fade-up" data-aos-delay="0">
+        <div class="feature-icon">🎨</div>
+        <h3 class="feature-title">Design 100% Personalizado</h3>
+        <p class="feature-desc">Nenhum template. Você escolhe o tema, as cores e as funcionalidades. O resultado é único — como sua marca merece.</p>
+      </div>
+      <div class="feature-card" data-aos="fade-up" data-aos-delay="80">
+        <div class="feature-icon">📱</div>
+        <h3 class="feature-title">Responsividade Impecável</h3>
+        <p class="feature-desc">Perfeito em qualquer dispositivo. Do smartphone ao ultrawide — seu site nunca vai decepcionar um visitante.</p>
+      </div>
+      <div class="feature-card" data-aos="fade-up" data-aos-delay="160">
+        <div class="feature-icon">⚡</div>
+        <h3 class="feature-title">Performance de Elite</h3>
+        <p class="feature-desc">Código otimizado, carregamento ultrarrápido e score acima de 95 no Google PageSpeed. Velocidade é conversão.</p>
+      </div>
+      <div class="feature-card" data-aos="fade-up" data-aos-delay="0">
+        <div class="feature-icon">🔍</div>
+        <h3 class="feature-title">SEO Integrado</h3>
+        <p class="feature-desc">Estrutura técnica otimizada para mecanismos de busca desde o primeiro dia. Seja encontrado pelo seu cliente ideal.</p>
+      </div>
+      <div class="feature-card" data-aos="fade-up" data-aos-delay="80">
+        <div class="feature-icon">🛡️</div>
+        <h3 class="feature-title">Segurança & HTTPS</h3>
+        <p class="feature-desc">Certificado SSL, proteção contra ataques e infraestrutura robusta. Seu site e seus clientes sempre protegidos.</p>
+      </div>
+      <div class="feature-card" data-aos="fade-up" data-aos-delay="160">
+        <div class="feature-icon">💬</div>
+        <h3 class="feature-title">Suporte Dedicado</h3>
+        <p class="feature-desc">Atendimento humano e ágil via WhatsApp. Qualquer dúvida, ajuste ou melhoria — estamos aqui para você.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================
+     PROCESSO
+============================================ -->
+<section id="process">
+  <div class="container">
+    <div class="section-header" data-aos="fade-up">
+      <span class="badge">Como funciona</span>
+      <h2 class="section-title" style="margin-top:18px;">
+        Do briefing ao <span class="gradient-text">site no ar</span>
+      </h2>
+      <p class="section-sub">Um processo claro e eficiente em 4 etapas para transformar sua visão em realidade digital.</p>
+    </div>
+
+    <div class="process-grid">
+      <div class="process-step" data-aos="fade-up" data-aos-delay="0">
+        <div class="step-num">01</div>
+        <h3 class="step-title">Briefing & Visão</h3>
+        <p class="step-desc">Você nos conta tudo sobre seu negócio, público-alvo e objetivos. Essa conversa guia cada decisão de design.</p>
+      </div>
+      <div class="process-step" data-aos="fade-up" data-aos-delay="100">
+        <div class="step-num">02</div>
+        <h3 class="step-title">Design Exclusivo</h3>
+        <p class="step-desc">Criamos um layout único, com as cores, tipografia e funcionalidades que você escolheu. Nenhum detalhe é padrão.</p>
+      </div>
+      <div class="process-step" data-aos="fade-up" data-aos-delay="200">
+        <div class="step-num">03</div>
+        <h3 class="step-title">Desenvolvimento</h3>
+        <p class="step-desc">Codificamos com as melhores práticas do mercado — rápido, seguro, acessível e pronto para escalar.</p>
+      </div>
+      <div class="process-step" data-aos="fade-up" data-aos-delay="300">
+        <div class="step-num">04</div>
+        <h3 class="step-title">Entrega & Suporte</h3>
+        <p class="step-desc">Publicamos seu site, fazemos os ajustes finais e ficamos disponíveis para garantir que tudo funcione perfeitamente.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================
+     PLANOS
+============================================ -->
+<section id="plans">
+  <div class="container">
+    <div class="section-header" data-aos="fade-up">
+      <span class="badge">Planos & Investimento</span>
+      <h2 class="section-title" style="margin-top:18px;">
+        Escolha o plano <span class="gradient-text">ideal para você</span>
+      </h2>
+      <p class="section-sub">Em todos os planos, o site é 100% personalizado. Você escolhe o tema, o estilo e as funcionalidades.</p>
+    </div>
+
+    <div class="plans-grid">
+
+      <!-- Starter -->
+      <div class="plan-card" data-aos="fade-up" data-aos-delay="0">
+        <div class="plan-name">Starter</div>
+        <div class="plan-tagline">Presença digital rápida e impactante</div>
+        <div class="plan-price">
+          <span class="plan-currency">R$</span>
+          <span class="plan-amount">50</span>
+        </div>
+        <div class="plan-note">pagamento único · <strong style="color:var(--accent)">⏱ Prazo de entrega: 1 a 3 dias</strong></div>
+        <div class="plan-divider"></div>
+        <ul class="plan-features">
+          <li><span class="check">✓</span>Site 100% personalizado</li>
+          <li><span class="check">✓</span>Você escolhe o tema e as cores</li>
+          <li><span class="check">✓</span>Até 3 seções / páginas</li>
+          <li><span class="check">✓</span>Layout responsivo (mobile + desktop)</li>
+          <li><span class="check">✓</span>Formulário de contato</li>
+          <li><span class="check">✓</span>Certificado SSL (HTTPS)</li>
+          <li><span class="check">✓</span>Suporte via WhatsApp por 15 dias</li>
+        </ul>
+        <button class="btn-plan" onclick="openModal('Starter', 'R$ 50,00')">Adquirir Site →</button>
+      </div>
+
+      <!-- Growth -->
+      <div class="plan-card" data-aos="fade-up" data-aos-delay="100">
+        <div class="plan-name">Growth</div>
+        <div class="plan-tagline">Design focado em conversão e usabilidade</div>
+        <div class="plan-price">
+          <span class="plan-currency">R$</span>
+          <span class="plan-amount">75</span>
+        </div>
+        <div class="plan-note">pagamento único · <strong style="color:var(--accent)">⏱ Prazo de entrega: 1 a 3 dias</strong></div>
+        <div class="plan-divider"></div>
+        <ul class="plan-features">
+          <li><span class="check">✓</span>Tudo do plano Starter</li>
+          <li><span class="check">✓</span>Até 6 seções / páginas</li>
+          <li><span class="check">✓</span>Design personalizado com foco em CTA</li>
+          <li><span class="check">✓</span>Galeria de imagens / portfólio</li>
+          <li><span class="check">✓</span>Botão flutuante WhatsApp</li>
+          <li><span class="check">✓</span>Integração com Google Maps</li>
+          <li><span class="check">✓</span>Suporte via WhatsApp por 30 dias</li>
+        </ul>
+        <button class="btn-plan" onclick="openModal('Growth', 'R$ 75,00')">Adquirir Site →</button>
+      </div>
+
+      <!-- Business (featured) -->
+      <div class="plan-card featured" data-aos="fade-up" data-aos-delay="200">
+        <div class="plan-popular">Mais Popular</div>
+        <div class="plan-name">Business</div>
+        <div class="plan-tagline">Solução completa com SEO e animações</div>
+        <div class="plan-price">
+          <span class="plan-currency">R$</span>
+          <span class="plan-amount">100</span>
+        </div>
+        <div class="plan-note">pagamento único · <strong style="color:var(--accent)">⏱ Prazo de entrega: 1 a 3 dias</strong></div>
+        <div class="plan-divider"></div>
+        <ul class="plan-features">
+          <li><span class="check">✓</span>Tudo do plano Growth</li>
+          <li><span class="check">✓</span>Páginas ilimitadas</li>
+          <li><span class="check">✓</span>Animações avançadas na rolagem</li>
+          <li><span class="check">✓</span>Otimização SEO completa</li>
+          <li><span class="check">✓</span>Blog ou seção de notícias</li>
+          <li><span class="check">✓</span>Painel de gerenciamento de conteúdo</li>
+          <li><span class="check">✓</span>Suporte prioritário por 60 dias</li>
+        </ul>
+        <button class="btn-plan primary" onclick="openModal('Business', 'R$ 100,00')">Adquirir Site →</button>
+      </div>
+
+      <!-- Enterprise -->
+      <div class="plan-card" data-aos="fade-up" data-aos-delay="300">
+        <div class="plan-name">Enterprise</div>
+        <div class="plan-tagline">Design exclusivo e integração de sistemas</div>
+        <div class="plan-price">
+          <span class="plan-currency">R$</span>
+          <span class="plan-amount">125</span>
+        </div>
+        <div class="plan-note">pagamento único · <strong style="color:var(--accent)">⏱ Prazo de entrega: 1 a 3 dias</strong></div>
+        <div class="plan-divider"></div>
+        <ul class="plan-features">
+          <li><span class="check">✓</span>Tudo do plano Business</li>
+          <li><span class="check">✓</span>Design exclusivo de alto impacto</li>
+          <li><span class="check">✓</span>Integração de sistemas complexos (API, CRM)</li>
+          <li><span class="check">✓</span>Área de membros / login de clientes</li>
+          <li><span class="check">✓</span>Performance de elite (score 98+)</li>
+          <li><span class="check">✓</span>Relatório mensal de analytics</li>
+          <li><span class="check">✓</span>Suporte VIP por 90 dias</li>
+        </ul>
+        <button class="btn-plan" onclick="openModal('Enterprise', 'R$ 125,00')">Adquirir Site →</button>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================
+     DEPOIMENTOS
+============================================ -->
+<section id="reviews">
+  <div class="container">
+    <div class="reviews-header">
+      <div data-aos="fade-right">
+        <span class="badge">Depoimentos</span>
+        <h2 class="section-title" style="margin-top:18px;">
+          Clientes que<br><span class="gradient-text">transformaram</span><br>sua presença digital
+        </h2>
+      </div>
+      <div class="reviews-rating" data-aos="fade-left">
+        <div class="rating-num">4.9</div>
+        <div class="stars">⭐⭐⭐⭐⭐</div>
+        <div class="rating-count">Baseado em 80+ avaliações</div>
+      </div>
+    </div>
+
+    <div class="reviews-grid">
+
+      <div class="review-card" data-aos="fade-up" data-aos-delay="0">
+        <div class="review-stars">⭐⭐⭐⭐⭐</div>
+        <p class="review-text">"Contratei o plano Business e ficou além das expectativas. O site ficou profissional, carrega super rápido e meu número de contatos triplicou no primeiro mês!"</p>
+        <div class="review-author">
+          <div class="review-avatar">MA</div>
+          <div>
+            <div class="review-name">Marcos Alves</div>
+            <div class="review-role">Arquiteto · Belo Horizonte</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-card" data-aos="fade-up" data-aos-delay="100">
+        <div class="review-stars">⭐⭐⭐⭐⭐</div>
+        <p class="review-text">"Sempre tive receio de investir em site por medo de não ter retorno. Com a LF Sites, já recuperei o investimento na primeira semana. Atendimento impecável!"</p>
+        <div class="review-author">
+          <div class="review-avatar" style="background: linear-gradient(135deg, #a259ff, #4f8aff);">JP</div>
+          <div>
+            <div class="review-name">Julia Pacheco</div>
+            <div class="review-role">Nutricionista · Juiz de Fora</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-card" data-aos="fade-up" data-aos-delay="200">
+        <div class="review-stars">⭐⭐⭐⭐⭐</div>
+        <p class="review-text">"A entrega foi rápida e o design ficou exatamente como eu queria. Eles realmente escutam o cliente. O plano Enterprise valeu cada centavo!"</p>
+        <div class="review-author">
+          <div class="review-avatar" style="background: linear-gradient(135deg, #f5c842, #ff6b35);">RC</div>
+          <div>
+            <div class="review-name">Rafael Costa</div>
+            <div class="review-role">CEO · Agência de Viagens</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-card" data-aos="fade-up" data-aos-delay="0">
+        <div class="review-stars">⭐⭐⭐⭐⭐</div>
+        <p class="review-text">"Minha loja virtual ficou linda, responsiva e com ótima velocidade. Os clientes adoraram a experiência de compra. Recomendo de olhos fechados!"</p>
+        <div class="review-author">
+          <div class="review-avatar" style="background: linear-gradient(135deg, #28c840, #00b4d8);">FS</div>
+          <div>
+            <div class="review-name">Fernanda Santos</div>
+            <div class="review-role">Empreendedora · E-commerce</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-card" data-aos="fade-up" data-aos-delay="100">
+        <div class="review-stars">⭐⭐⭐⭐⭐</div>
+        <p class="review-text">"Saí do zero para um site profissional com o plano Starter em menos de uma semana. Para quem está começando, é exatamente o que precisa. Excelente custo-benefício!"</p>
+        <div class="review-author">
+          <div class="review-avatar" style="background: linear-gradient(135deg, #ff6b6b, #ee0979);">TM</div>
+          <div>
+            <div class="review-name">Thiago Mendes</div>
+            <div class="review-role">Fotógrafo Freelancer</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-card" data-aos="fade-up" data-aos-delay="200">
+        <div class="review-stars">⭐⭐⭐⭐⭐</div>
+        <p class="review-text">"Já contratei 3 sites para diferentes negócios meus. Sempre entregam qualidade, pontualidade e atenção. A LF Sites é minha parceira digital de confiança!"</p>
+        <div class="review-author">
+          <div class="review-avatar" style="background: linear-gradient(135deg, #4f8aff, #00d4ff);">LO</div>
+          <div>
+            <div class="review-name">Larissa Oliveira</div>
+            <div class="review-role">Empresária · Varejo</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================
+     CTA FINAL
+============================================ -->
+<section id="cta">
+  <div class="container">
+    <div class="cta-box" data-aos="zoom-in">
+      <span class="badge">Pronto para começar?</span>
+      <h2 class="section-title" style="margin-top:20px;">
+        Seu site dos sonhos<br>está a um clique de distância
+      </h2>
+      <p class="section-sub">
+        Entre em contato agora, escolha seu plano e deixe a LF Sites transformar sua visão em uma presença digital de alto impacto.
+      </p>
+      <div class="cta-btns">
+        <a href="#plans" class="btn-primary">
+          Ver Planos
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+        </a>
+        <a href="https://api.whatsapp.com/send?phone=5532999322456" target="_blank" class="btn-outline">
+          💬 Falar no WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================
+     FOOTER
+============================================ -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div>
+        <a href="#" class="logo" style="margin-bottom:8px;display:inline-flex;">
+          <div class="logo-mark" style="width:34px;height:34px;font-size:0.8rem;">LF</div>
+          LF <span>Sites</span>
+        </a>
+        <p class="footer-copy" style="margin-top:8px;">© 2025 LF Sites · Todos os direitos reservados</p>
+      </div>
+      <div class="footer-links">
+        <a href="#features">Benefícios</a>
+        <a href="#plans">Planos</a>
+        <a href="#reviews">Depoimentos</a>
+        <a href="https://api.whatsapp.com/send?phone=5532999322456" target="_blank">Contato</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ============================================
+     WHATSAPP FLOATING BUTTON
+============================================ -->
+<a href="https://api.whatsapp.com/send?phone=5532999322456"
+   target="_blank"
+   class="whatsapp-fab"
+   aria-label="Falar no WhatsApp">
+  <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+    <path d="M16 0C7.164 0 0 7.163 0 16c0 2.824.737 5.474 2.027 7.776L0 32l8.449-2.014A15.93 15.93 0 0016 32c8.837 0 16-7.163 16-16S24.837 0 16 0zm0 29.333a13.28 13.28 0 01-6.772-1.843l-.486-.287-4.984 1.188 1.269-4.854-.315-.499A13.246 13.246 0 012.667 16C2.667 8.636 8.636 2.667 16 2.667c7.365 0 13.333 5.97 13.333 13.333 0 7.364-5.968 13.333-13.333 13.333zM23.26 19.693c-.364-.182-2.15-1.06-2.483-1.182-.332-.12-.574-.182-.815.182-.242.364-.937 1.182-1.149 1.425-.211.242-.423.273-.787.091-.364-.182-1.536-.566-2.926-1.806-1.081-.964-1.811-2.154-2.023-2.518-.211-.364-.023-.561.159-.742.163-.163.364-.424.546-.636.182-.212.242-.364.364-.606.121-.242.06-.454-.03-.636-.09-.182-.815-1.966-1.117-2.693-.296-.707-.596-.61-.815-.622-.212-.011-.454-.014-.696-.014a1.335 1.335 0 00-.968.454c-.333.364-1.27 1.24-1.27 3.024 0 1.784 1.3 3.507 1.481 3.749.182.242 2.558 3.905 6.198 5.475.867.374 1.543.597 2.07.764.869.276 1.66.237 2.285.144.697-.104 2.15-.879 2.452-1.727.303-.849.303-1.576.211-1.727-.09-.152-.331-.242-.695-.424z"/>
+  </svg>
+</a>
+
+
+<!-- ============================================
+     MODAL
+============================================ -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOnOverlay(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModal()" aria-label="Fechar">✕</button>
+
+    <!-- Form -->
+    <div id="formContent">
+      <div class="modal-badge"><span class="badge" id="modalPlanBadge">Plano Starter</span></div>
+      <h2 class="modal-title">Quero meu site!</h2>
+      <p class="modal-sub" id="modalSub">Preencha seus dados abaixo e entraremos em contato para dar início ao seu projeto.</p>
+
+      <div class="form-group">
+        <label class="form-label" for="fname">Seu nome completo</label>
+        <input class="form-input" type="text" id="fname" placeholder="Ex: João Silva" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="fphone">Telefone / WhatsApp</label>
+        <input class="form-input" type="tel" id="fphone" placeholder="(32) 99999-0000" maxlength="15" autocomplete="tel" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="femail">E-mail</label>
+        <input class="form-input" type="email" id="femail" placeholder="voce@exemplo.com" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="fmessage">Como você quer seu site?</label>
+        <textarea class="form-textarea" id="fmessage"
+          placeholder="Descreva sua ideia: ramo do negócio, estilo visual preferido, funcionalidades desejadas, referências de sites que você gosta..."
+          required></textarea>
+      </div>
+      <button class="btn-submit" id="submitBtn" onclick="sendForm()">Enviar pedido →</button>
+    </div>
+
+    <!-- Success -->
+    <div class="form-success" id="formSuccess">
+      <div class="success-icon">🎉</div>
+      <h3>Pedido recebido!</h3>
+      <p>Obrigado! Entraremos em contato em breve pelo WhatsApp ou e-mail para iniciar o seu projeto. Prepare-se para decolar!</p>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============================================
+     WIDGET DE CHAT PRIVADO
+     Cole abaixo o script do seu serviço de chat
+     (ex: Tawk.to, Crisp, LiveChat, etc.)
+     Apenas o administrador logado verá/responderá.
+============================================ -->
+<!-- COLE SEU SCRIPT DE CHAT AQUI (EX: TAWK.TO) -->
+
+
+<!-- ============================================
+     AOS + SCRIPTS
+============================================ -->
+<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+
+<script>
+  // =============================================
+  // INICIALIZAR AOS (Animate on Scroll)
+  // =============================================
+  AOS.init({
+    duration: 700,
+    easing: 'ease-out-cubic',
+    once: true,
+    offset: 60,
+  });
+
+
+  // =============================================
+  // MÁSCARA DE TELEFONE BRASILEIRO
+  // Formato: (00) 00000-0000  (máx. 15 chars)
+  // Impede digitar além do limite do formato.
+  // =============================================
+  function applyPhoneMask(e) {
+    let v = e.target.value.replace(/\D/g, '').slice(0, 11); // só dígitos, máx 11
+    let masked = '';
+    if (v.length === 0) {
+      masked = '';
+    } else if (v.length <= 2) {
+      masked = '(' + v;
+    } else if (v.length <= 7) {
+      masked = '(' + v.slice(0,2) + ') ' + v.slice(2);
+    } else {
+      masked = '(' + v.slice(0,2) + ') ' + v.slice(2,7) + '-' + v.slice(7);
+    }
+    e.target.value = masked;
+  }
+
+  // Aplica a máscara ao campo de telefone do modal
+  const phoneInput = document.getElementById('fphone');
+  if (phoneInput) {
+    phoneInput.addEventListener('input', applyPhoneMask);
+    phoneInput.addEventListener('keydown', function(e) {
+      // Permite: backspace, delete, tab, setas, ctrl+a/c/v/x
+      const allowed = [8,9,37,38,39,40,46];
+      if (allowed.includes(e.keyCode)) return;
+      if ((e.ctrlKey || e.metaKey) && [65,67,86,88].includes(e.keyCode)) return;
+      // Bloqueia se já atingiu 11 dígitos
+      const digits = this.value.replace(/\D/g,'');
+      if (digits.length >= 11 && !e.shiftKey) e.preventDefault();
+    });
+  }
+
+
+  // =============================================
+  // HEADER — efeito scroll
+  // =============================================
+  const header = document.getElementById('header');
+  window.addEventListener('scroll', () => {
+    header.classList.toggle('scrolled', window.scrollY > 50);
+  });
+
+
+  // =============================================
+  // HAMBURGER / MOBILE MENU
+  // =============================================
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+  });
+
+  function closeMobileMenu() {
+    hamburger.classList.remove('open');
+    mobileMenu.classList.remove('open');
+  }
+
+
+  // =============================================
+  // MODAL — abrir/fechar
+  // =============================================
+  let currentPlan = '';
+  let currentPrice = '';
+
+  function openModal(planName, planPrice) {
+    currentPlan  = planName;
+    currentPrice = planPrice;
+
+    // Resetar estado
+    document.getElementById('formContent').style.display = 'block';
+    document.getElementById('formSuccess').style.display = 'none';
+    document.getElementById('fname').value    = '';
+    document.getElementById('fphone').value   = '';
+    document.getElementById('femail').value   = '';
+    document.getElementById('fmessage').value = '';
+    document.getElementById('submitBtn').disabled = false;
+    document.getElementById('submitBtn').textContent = 'Enviar pedido →';
+
+    // Atualizar textos do modal
+    document.getElementById('modalPlanBadge').textContent = `Plano ${planName} — ${planPrice}`;
+    document.getElementById('modalSub').textContent =
+      `Você escolheu o plano ${planName} (${planPrice}). Preencha seus dados e entraremos em contato para começar!`;
+
+    document.getElementById('modalOverlay').classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  function closeModalOnOverlay(e) {
+    if (e.target === document.getElementById('modalOverlay')) closeModal();
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModal();
+  });
+
+
+  // =============================================
+  // EMAILJS — CONFIGURAÇÃO  (SDK v4)
+  //
+  // PASSO A PASSO:
+  //  1. Acesse https://www.emailjs.com e crie sua conta gratuita.
+  //  2. Vá em "Email Services" → adicione seu serviço (Gmail, etc.)
+  //     e copie o SERVICE ID gerado.
+  //  3. Vá em "Email Templates" → crie um template com as variáveis:
+  //       {{from_name}} {{phone}} {{reply_to}} {{plan}} {{price}} {{message}}
+  //     e copie o TEMPLATE ID gerado.
+  //  4. Vá em "Account" → "API Keys" e copie sua PUBLIC KEY.
+  //  5. Cole os três valores nas constantes abaixo.
+  //
+  // ATENÇÃO — SDK v4: emailjs.init() recebe um OBJETO, não uma string.
+  // Usar emailjs.init('chave') (formato antigo) causa falha silenciosa.
+  // =============================================
+
+  const EMAILJS_SERVICE_ID  = 'service_xxfnpww';   // ← cole aqui o Service ID
+  const EMAILJS_TEMPLATE_ID = 'template_8558nmy';  // ← cole aqui o Template ID
+  const EMAILJS_PUBLIC_KEY  = 'XhhKuhUcyZmE6vo60';   // ← cole aqui a Public Key
+
+  // Inicialização correta para o SDK v4
+  emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+
+
+  // =============================================
+  // ENVIO DO FORMULÁRIO — com debug completo
+  // =============================================
+  function sendForm() {
+    const nameEl    = document.getElementById('fname');
+    const phoneEl   = document.getElementById('fphone');
+    const emailEl   = document.getElementById('femail');
+    const messageEl = document.getElementById('fmessage');
+    const btn       = document.getElementById('submitBtn');
+
+    const name    = nameEl.value.trim();
+    const phone   = phoneEl.value.trim();
+    const email   = emailEl.value.trim();
+    const message = messageEl.value.trim();
+
+    // --- Validação: campos obrigatórios ---
+    if (!name || !phone || !email || !message) {
+      alert('Por favor, preencha todos os campos antes de enviar.');
+      return;
+    }
+
+    // --- Validação: formato de e-mail ---
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      alert('Por favor, informe um e-mail válido (ex: voce@email.com).');
+      return;
+    }
+
+    // --- Validação: mínimo de 10 dígitos no telefone ---
+    const digits = phone.replace(/\D/g, '');
+    if (digits.length < 10) {
+      alert('Por favor, informe um telefone válido com DDD (ex: (32) 99999-0000).');
+      return;
+    }
+
+    // --- Feedback visual: botão em loading ---
+    btn.disabled    = true;
+    btn.textContent = 'Enviando...';
+
+    // --- Parâmetros exatos que o template EmailJS espera ---
+    const templateParams = {
+      from_name : name,
+      phone     : phone,
+      reply_to  : email,   // permite "Reply To" automático no EmailJS
+      email     : email,   // variável extra caso use {{email}} no template
+      plan      : currentPlan,
+      price     : currentPrice,
+      message   : message,
+    };
+
+    // --- Log de debug (remova após confirmar funcionamento) ---
+    console.log('📧 EmailJS — tentando enviar com os dados:', {
+      serviceId  : EMAILJS_SERVICE_ID,
+      templateId : EMAILJS_TEMPLATE_ID,
+      publicKey  : EMAILJS_PUBLIC_KEY,
+      params     : templateParams,
+    });
+
+    // --- Envio via EmailJS SDK v4 ---
+    emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
+      .then(function(response) {
+        // SUCESSO ✅
+        console.log('✅ EmailJS: e-mail enviado com sucesso!', response.status, response.text);
+        document.getElementById('formContent').style.display = 'none';
+        document.getElementById('formSuccess').style.display = 'block';
+      })
+      .catch(function(error) {
+        // ERRO ❌ — detalhes completos no console para diagnóstico
+        console.error('❌ EmailJS: falha no envio.');
+        console.error('   status :', error.status);
+        console.error('   text   :', error.text);
+        console.error('   obj    :', error);
+
+        // Mensagem amigável para o usuário
+        alert(
+          'Não foi possível enviar o formulário agora.\n\n' +
+          'Dica: verifique se SERVICE_ID, TEMPLATE_ID e PUBLIC_KEY\n' +
+          'estão corretos no código (abra o console para detalhes).\n\n' +
+          'Ou fale diretamente pelo WhatsApp! 😊'
+        );
+
+        // Restaura o botão para nova tentativa
+        btn.disabled    = false;
+        btn.textContent = 'Enviar pedido →';
+      });
+  }
+</script>
+
+</body>
+</html>
